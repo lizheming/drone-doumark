@@ -1,10 +1,13 @@
-![](assets/douban.png)
-## drone-doumark
+
+# drone-doumark
+
+![]Douban(assets/douban.png)
 
 [![Build Status](https://github.com/lizheming/drone-doumark/actions/workflows/release.yml/badge.svg)](https://github.com/lizheming/drone-doumark/actions/workflows/release.yml)
 <!-- [![Build Status](https://cloud.drone.io/api/badges/lizheming/drone-doumark/status.svg)](https://cloud.drone.io/lizheming/drone-doumark) -->
 
 Drone plugin for Douban movie/book/music/game marked data sync automatically.
+
 ## Configuration
 
 - `PLUGIN_ID`: Douban ID
@@ -15,7 +18,7 @@ Drone plugin for Douban movie/book/music/game marked data sync automatically.
 - `DOUBAN_STATUS`: Same as `PLUGIN_STATUS`
 - `PLUGIN_FORMAT`: Douban data store format, enum value：csv, json, notion, neodb default `csv`
 - `DOUBAN_FORMAT`: Same as `PLUGIN_FORMAT`
-- `PLUGIN_DIR`: Target where douban data sync to. It's a file path for `csv` and `json` format, and a notion database id for `notion` format. 
+- `PLUGIN_DIR`: Target where douban data sync to. It's a file path for `csv` and `json` format, and a notion database id for `notion` format.
 - `DOUBAN_DIR`: Same as `PLUGIN_DIR`
 - `PLUGIN_NOTION_TOKEN`: Notion Integration Token
 - `DOUBAN_NOTION_TOKEN`: Same as `PLUGIN_NOTION_TOKEN`
@@ -23,9 +26,12 @@ Drone plugin for Douban movie/book/music/game marked data sync automatically.
 - `PLUGIN_NEODB_TOKEN`: NeoDB Access Token
 - `DOUBAN_NEODB_TOKEN`: Same as `PLUGIN_NEODB_TOKEN`
 - `NEODB_TOKEN`: Same as `PLUGIN_NEODB_TOKEN`
+
 ## How to use
 
 ### Sync to CSV file
+
+CSV output includes a `type` column: `movie -> Movies`, `tv -> Series/Anime` (classified as `Anime` only when `genres` contains `动画`). Historical rows are conservatively backfilled to `Anime` only when this condition is met.
 
 Copy as `.drone.yml` file into your repo. Then set a `@houly` schedule cronjob at drone web page.
 
@@ -102,7 +108,6 @@ docker run --rm \
 ### Sync to NeoDB
 
 1. Create a NeoDB Access Token at [NeoDB API Developer Console](https://neodb.social/developer/).
-
 
 ```yml
 # .drone.yml
