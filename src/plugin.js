@@ -24,12 +24,12 @@ module.exports = {
     }
     return fn => fn(ret);
   },
-  async exec({ id, type, status, format, dir, notion_token, neodb_token }) {
+  async exec({ id, type, status, format, dir, notion_token, neodb_token, posterBaseUrl, posterFetchAPI }) {
     const Store = Stores[format];
     if(!Store) {
-      throw new Error(`当前选择的存储类型为 ${storeType}，它尚未被支持`);
+      throw new Error(`当前选择的存储类型为 ${format}，它尚未被支持`);
     }
-    const store = new Store({ type, dir, status, notion_token, neodb_token });
+    const store = new Store({ type, dir, status, notion_token, neodb_token, posterBaseUrl, posterFetchAPI });
   
     // 读取之前的 mark 记录
     const local = await store.get();
@@ -60,6 +60,10 @@ module.exports = {
     } while(true);
   
     // 合并存储
-    await store.set(appendSubjects.map(store.format.bind(store)));
+    const rows = [];
+    for (const item of appendSubjects) {
+      rows.push(await store.format(item));
+    }
+    await store.set(rows);
   }
 };

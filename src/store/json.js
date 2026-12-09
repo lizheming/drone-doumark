@@ -5,10 +5,12 @@ const fs = require('fs/promises');
 const fse = require('fs-extra');
 const customParseFormat = require('dayjs/plugin/customParseFormat');
 dayjs.extend(customParseFormat);
+const { createPosterResolver } = require('../poster');
 
 module.exports = class FileStore {
-  constructor({type, dir}) {
+  constructor({type, dir, posterBaseUrl, posterFetchAPI}) {
     this.type = type;
+    this.resolvePoster = createPosterResolver({ posterBaseUrl, posterFetchAPI });
     this.filename = path.join(dir, `${type}.json`);
   }
 
@@ -17,19 +19,14 @@ module.exports = class FileStore {
   }
 
   async stringify(data) {
-    Array.isArray(data) && data.length && data.forEach(item => {
-      if (!item || !item.subject || !item.subject.id) {
-        return;
-      }
-
-      item.subject.cover_url = `https://dou.img.lithub.cc/${this.type}/${item.subject.id}.jpg`;
-    });
-    
     return JSON.stringify(data, null, '\t');
   }
 
-  format(item) {
-    return item;
+  async format(item) {
+    if (!item.subject) return item;
+    const cover_url = await this.resolvePoster(this.type, item.subject);
+    if (!cover_url) return item;
+    return { ...item, subject: { ...item.subject, cover_url } };
   }
 
   async get() {
@@ -38,7 +35,7 @@ module.exports = class FileStore {
     this._data = await this.parse(text);
     return this._data.map(item => ({
       ...item,
-      star_time: dayjs(item.star_time, 'YYYY-MM-DD HH:mm:ss').valueOf()
+      star_time: dayjs(item.star_time ?? item.create_time, 'YYYY-MM-DD HH:mm:ss').valueOf()
     }));
   }
 

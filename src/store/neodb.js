@@ -1,4 +1,3 @@
-const { request } = require('undici');
 const dayjs = require('dayjs');
 const customParseFormat = require('dayjs/plugin/customParseFormat');
 dayjs.extend(customParseFormat);
@@ -26,15 +25,16 @@ module.exports = class NeoDBStore {
       url += '?' + (new URLSearchParams(data)).toString();
     }
 
-    return request(url, {
+    return fetch(url, {
       method,
+      redirect: 'manual',
       body: method !== 'GET' ? JSON.stringify(data) : undefined,
       headers: {
         authorization: `Bearer ${this.token}`,
         accept: 'application/json',
-        'content-type': method !== 'GET' ? 'application/json' : undefined,
+        ...(method !== 'GET' && { 'content-type': 'application/json' }),
       }
-    }).then(({ body }) => body.text());
+    }).then(response => response.text());
   }
 
   async fetchSubjectUUID(item) {

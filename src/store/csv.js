@@ -6,12 +6,13 @@ const fse = require('fs-extra');
 const { parseString, writeToString } = require('fast-csv');
 const customParseFormat = require('dayjs/plugin/customParseFormat');
 dayjs.extend(customParseFormat);
+const { createPosterResolver } = require('../poster');
 
 const HEADERS = [
   [ 'id', ({ subject: { id } }) => id, ],
   [ 'title', ({ subject: { title }}) => title, ],
   [ 'intro', ({ subject: { intro }}) => intro, ],
-  [ 'poster', ({ subject: { id }}, { type }) => `https://dou.img.lithub.cc/${type}/${id}.jpg`, ],
+  [ 'poster', (_, { poster }) => poster, ],
   [ 'pubdate', ({ subject: { pubdate }}) => pubdate[0], ],
   [ 'url', ({ subject: { url }}) => url, ],
   [ 'rating', ({ subject }) => subject?.rating?.value, ],
@@ -24,8 +25,9 @@ const HEADERS = [
 ];
 
 module.exports = class FileStore {
-  constructor({type, dir}) {
+  constructor({type, dir, posterBaseUrl, posterFetchAPI}) {
     this.type = type;
+    this.resolvePoster = createPosterResolver({ posterBaseUrl, posterFetchAPI });
     this.filename = path.join(dir, `${type}.csv`);
   }
 
@@ -48,10 +50,11 @@ module.exports = class FileStore {
     });
   }
 
-  format(item) {
+  async format(item) {
     const row = {};
+    const poster = await this.resolvePoster(this.type, item.subject);
     for (const [ key, fn ] of HEADERS) {
-      const ret = fn(item, { type: this.type });
+      const ret = fn(item, { poster });
       if (ret !== undefined) {
         row[key] = ret;
       }

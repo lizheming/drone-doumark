@@ -133,3 +133,37 @@ docker run --rm \
   -e PLUGIN_NEODB_TOKEN=xxxxxx
   lizheming/drone-doumark
 ```
+### Poster hosting
+
+New CSV rows, JSON records, and Notion pages use a separate public image host and a fill endpoint:
+
+| Option | Drone/CLI environment | Default |
+| --- | --- | --- |
+| `posterBaseUrl` | `PLUGIN_POSTER_BASE_URL` | `https://dou-img.imnerd.org` |
+| `posterFetchAPI` | `PLUGIN_POSTER_FETCH_API` | `https://fetch-dou-img.imnerd.org` |
+
+`DOUBAN_POSTER_BASE_URL` and `DOUBAN_POSTER_FETCH_API` are also supported.
+Both prefixes receive the same path, e.g. `/movie/35337634.jpg`. Doumark
+checks the public host with HEAD, calls the fill API with GET only on a 404,
+and checks the public host again before writing the direct URL. The API must
+finish publishing the image before returning success. Use the default cache
+key that includes query parameters so existence probes do not populate the
+visitor URL's negative cache.
+
+If the cover cannot be verified, the default public URL is saved and mark
+sync continues. Existing records are not rewritten or backfilled. Set the fill
+endpoint to an empty value to disable filling. NeoDB stores marks against
+catalog items and manages their covers itself, so these options do not apply there.
+
+Running from source requires Node.js 22 or later. Docker users do not need to install Node.js separately.
+
+### Standalone binary
+
+Run `npm ci` and `npm run build` with Node.js 22 or later to produce
+`dist/doumark`, a standalone Node.js 22 executable for Alpine Linux x64.
+The Docker release uses standalone executables on Alpine for AMD64 and ARM64.
+For ARMv7, where pkg does not provide a Node.js 22 Alpine target, it keeps the
+Node.js image. All three use the same `/bin/doumark` entry point.
+
+To build the AMD64 Docker image locally after `npm run build`, run
+`cp dist/doumark dist/doumark-amd64` and `docker build --platform linux/amd64 .`.

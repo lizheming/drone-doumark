@@ -1,5 +1,6 @@
 const { Client } = require("@notionhq/client");
 const { sleep } = require('../helper');
+const { createPosterResolver } = require('../poster');
 
 const PROPERTIES = {
   title: 'title',
@@ -63,11 +64,13 @@ const FORMATS = {
   }
 }
 module.exports = class NotionStore {
-  constructor({type, dir, notion_token}) {
+  constructor({type, dir, notion_token, posterBaseUrl, posterFetchAPI}) {
     this.type = type;
+    this.resolvePoster = createPosterResolver({ posterBaseUrl, posterFetchAPI });
     this.database_id = dir;
     this.notion = new Client({
       auth: notion_token,
+      fetch: globalThis.fetch,
     });
   }
 
@@ -93,7 +96,7 @@ module.exports = class NotionStore {
     return item;
   }
 
-  format({
+  async format({
     create_time,
     subject,
     rating,
@@ -105,7 +108,7 @@ module.exports = class NotionStore {
       title: subject.title,
       subtitle: subject.card_subtitle,
       intro: subject.intro,
-      poster: `https://dou.img.lithub.cc/${this.type}/${subject.id}.jpg`,
+      poster: await this.resolvePoster(this.type, subject),
       pubdate: subject.pubdate[0],
       url: subject.url,
       rating: subject?.rating?.value,
