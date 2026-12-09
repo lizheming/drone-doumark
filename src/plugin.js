@@ -27,7 +27,7 @@ module.exports = {
   async exec({ id, type, status, format, dir, notion_token, neodb_token, posterBaseUrl, posterFetchAPI }) {
     const Store = Stores[format];
     if(!Store) {
-      throw new Error(`当前选择的存储类型为 ${storeType}，它尚未被支持`);
+      throw new Error(`当前选择的存储类型为 ${format}，它尚未被支持`);
     }
     const store = new Store({ type, dir, status, notion_token, neodb_token, posterBaseUrl, posterFetchAPI });
   

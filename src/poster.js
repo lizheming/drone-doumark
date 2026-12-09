@@ -1,9 +1,5 @@
-const { randomBytes } = require('crypto');
-const { request } = require('undici');
-
 const DEFAULT_BASE = 'https://dou-img.imnerd.org';
 const DEFAULT_FETCH = 'https://fetch-dou-img.imnerd.org';
-const LEGACY_BASE = 'https://dou.img.lithub.cc';
 const TYPES = new Set(['movie', 'book', 'music', 'game']);
 
 function endpoint(base, key) {
@@ -34,19 +30,17 @@ function posterKey(type, subject) {
 }
 
 async function check(method, url) {
-  const { statusCode, headers, body } = await request(url, {
+  const response = await fetch(url, {
     method,
-    headersTimeout: 20000,
-    bodyTimeout: 5000,
-    maxRedirections: 0,
+    signal: AbortSignal.timeout(20000),
+    redirect: 'manual',
   });
-  // Drain without buffering so Undici can reuse the connection.
-  let length = 0;
-  for await (const chunk of body) {
-    length += chunk.length;
-    if (length > 10 * 1024 * 1024) throw new Error('Poster response too large');
-  }
-  return { status: statusCode, image: statusCode === 200 && /^image\//i.test(headers['content-type'] || '') };
+  // The fill API publishes before replying; the response body isn't needed.
+  await response.body?.cancel();
+  return {
+    status: response.status,
+    image: response.status === 200 && /^image\//i.test(response.headers.get('content-type') || ''),
+  };
 }
 
 module.exports = { DEFAULT_BASE, DEFAULT_FETCH, posterKey, createPosterResolver };
@@ -54,13 +48,13 @@ module.exports = { DEFAULT_BASE, DEFAULT_FETCH, posterKey, createPosterResolver 
 function createPosterResolver({ posterBaseUrl = DEFAULT_BASE, posterFetchAPI = DEFAULT_FETCH } = {}) {
   const memo = new Map();
   async function resolve(key) {
-    const fallback = endpoint(LEGACY_BASE, key).href;
+    const fallback = endpoint(DEFAULT_BASE, key).href;
     try {
       const direct = endpoint(posterBaseUrl, key);
       const probe = () => {
         const url = new URL(direct);
-        // Never put a negative response into the cache key used in the CSV.
-        url.searchParams.set('doumark-check', randomBytes(8).toString('hex'));
+        // Never put a negative response into the cache key used by readers.
+        url.searchParams.set('doumark-check', String(Math.random()));
         return check('HEAD', url);
       };
       const first = await probe();
@@ -72,7 +66,7 @@ function createPosterResolver({ posterBaseUrl = DEFAULT_BASE, posterFetchAPI = D
     } catch {
       // Unreachable or invalid endpoints should not interrupt syncing marks.
     }
-    console.warn(`[doumark] Poster unavailable at direct host: ${key}; retaining legacy URL`);
+    console.warn(`[doumark] Poster unavailable at direct host: ${key}; using default URL`);
     return fallback;
   }
   return (type, subject) => {

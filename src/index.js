@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 const { configParser, exec } = require('./plugin');
 const { DEFAULT_BASE, DEFAULT_FETCH } = require('./poster');
 configParser({
@@ -16,7 +17,7 @@ configParser({
     def: 'done'
   },
   format: {
-    usage: '存储数据格式，可选值：csv, json',
+    usage: '存储数据格式，可选值：csv, json, notion, neodb',
     env: 'PLUGIN_FORMAT,DOUBAN_FORMAT,INPUT_FORMAT',
     def: 'csv'
   },

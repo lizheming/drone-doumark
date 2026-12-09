@@ -23,12 +23,12 @@ jobs:
 
       - uses: actions/setup-node@v3
         with:
-          node-version: 20
+          node-version: 22
       - id: build
-        name: Build execute binary
+        name: Test and read version
         run: |
-          npm ci 
-          npm run build
+          npm ci
+          npm test
           version=$(node -e "console.log(require('./package.json').version)")
           echo "version=$version" >> "$GITHUB_OUTPUT"
 

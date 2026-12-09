@@ -133,9 +133,9 @@ docker run --rm \
   -e PLUGIN_NEODB_TOKEN=xxxxxx
   lizheming/drone-doumark
 ```
-### CSV poster hosting
+### Poster hosting
 
-New CSV rows use a separate public image host and a fill endpoint:
+New CSV rows, JSON records, and Notion pages use a separate public image host and a fill endpoint:
 
 | Option | Drone/CLI environment | Default |
 | --- | --- | --- |
@@ -150,7 +150,9 @@ finish publishing the image before returning success. Use the default cache
 key that includes query parameters so existence probes do not populate the
 visitor URL's negative cache.
 
-If the cover cannot be verified, the row keeps the legacy Dover URL and mark
-sync continues. Existing CSV rows are not rewritten or backfilled. JSON, Notion
-and NeoDB output are unchanged. Set the fill endpoint to an empty value to
-disable filling.
+If the cover cannot be verified, the default public URL is saved and mark
+sync continues. Existing records are not rewritten or backfilled. Set the fill
+endpoint to an empty value to disable filling. NeoDB stores marks against
+catalog items and manages their covers itself, so these options do not apply there.
+
+Running from source requires Node.js 22 or later. The Docker image includes Node.js.
