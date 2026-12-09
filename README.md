@@ -155,10 +155,15 @@ sync continues. Existing records are not rewritten or backfilled. Set the fill
 endpoint to an empty value to disable filling. NeoDB stores marks against
 catalog items and manages their covers itself, so these options do not apply there.
 
-Running from source requires Node.js 22 or later. The Docker image includes Node.js.
+Running from source requires Node.js 22 or later. Docker users do not need to install Node.js separately.
 
 ### Standalone binary
 
 Run `npm ci` and `npm run build` with Node.js 22 or later to produce
 `dist/doumark`, a standalone Node.js 22 executable for Alpine Linux x64.
-The multi-architecture Docker image continues to build separately.
+The Docker release uses standalone executables on Alpine for AMD64 and ARM64.
+For ARMv7, where pkg does not provide a Node.js 22 Alpine target, it keeps the
+Node.js image. All three use the same `/bin/doumark` entry point.
+
+To build the AMD64 Docker image locally after `npm run build`, run
+`cp dist/doumark dist/doumark-amd64` and `docker build --platform linux/amd64 .`.

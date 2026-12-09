@@ -30,6 +30,8 @@ jobs:
           npm ci
           npm test
           npm run build
+          cp dist/doumark dist/doumark-amd64
+          npm exec -- pkg . --targets node22-alpine-arm64 --output dist/doumark-arm64 --no-bytecode --public-packages '*' --public
           version=$(node -e "console.log(require('./package.json').version)")
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
