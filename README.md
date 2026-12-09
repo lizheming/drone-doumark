@@ -156,3 +156,9 @@ endpoint to an empty value to disable filling. NeoDB stores marks against
 catalog items and manages their covers itself, so these options do not apply there.
 
 Running from source requires Node.js 22 or later. The Docker image includes Node.js.
+
+### Standalone binary
+
+Run `npm ci` and `npm run build` with Node.js 22 or later to produce
+`dist/doumark`, a standalone Node.js 22 executable for Alpine Linux x64.
+The multi-architecture Docker image continues to build separately.

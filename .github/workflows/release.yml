@@ -25,10 +25,11 @@ jobs:
         with:
           node-version: 22
       - id: build
-        name: Test and read version
+        name: Test, build standalone binary, and read version
         run: |
           npm ci
           npm test
+          npm run build
           version=$(node -e "console.log(require('./package.json').version)")
           echo "version=$version" >> "$GITHUB_OUTPUT"
 

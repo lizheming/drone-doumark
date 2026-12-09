@@ -6,7 +6,8 @@
   "main": "src/index.js",
   "bin": "src/index.js",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "build": "pkg . --out-path=dist"
   },
   "repository": {
     "type": "git",
@@ -35,5 +36,13 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "pkg": {
+    "targets": [
+      "node22-alpine-x64"
+    ]
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "6.26.3"
   }
 }
