@@ -133,3 +133,24 @@ docker run --rm \
   -e PLUGIN_NEODB_TOKEN=xxxxxx
   lizheming/drone-doumark
 ```
+### CSV poster hosting
+
+New CSV rows use a separate public image host and a fill endpoint:
+
+| Option | Drone/CLI environment | Default |
+| --- | --- | --- |
+| `posterBaseUrl` | `PLUGIN_POSTER_BASE_URL` | `https://dou-img.imnerd.org` |
+| `posterFetchAPI` | `PLUGIN_POSTER_FETCH_API` | `https://fetch-dou-img.imnerd.org` |
+
+`DOUBAN_POSTER_BASE_URL` and `DOUBAN_POSTER_FETCH_API` are also supported.
+Both prefixes receive the same path, e.g. `/movie/35337634.jpg`. Doumark
+checks the public host with HEAD, calls the fill API with GET only on a 404,
+and checks the public host again before writing the direct URL. The API must
+finish publishing the image before returning success. Use the default cache
+key that includes query parameters so existence probes do not populate the
+visitor URL's negative cache.
+
+If the cover cannot be verified, the row keeps the legacy Dover URL and mark
+sync continues. Existing CSV rows are not rewritten or backfilled. JSON, Notion
+and NeoDB output are unchanged. Set the fill endpoint to an empty value to
+disable filling.
